@@ -11,8 +11,8 @@ export const useClientPatch = ({ handleCloseModalDataForm }: { handleCloseModalD
     const queryClient = useQueryClient()
 
     const mutationPatch = useMutation({
-        mutationFn: ({ id, nome, client_id, atributos, client_publico, redirect_uris, web_origins }: TClientPatchRequest & { id: string }) => {
-            return updateClient(id, { nome, client_id, atributos, client_publico, redirect_uris, web_origins })
+        mutationFn: ({ id, nome, client_id, atributos, client_publico, conta_servico, redirect_uris, web_origins }: TClientPatchRequest & { id: string }) => {
+            return updateClient(id, { nome, client_id, atributos, client_publico, conta_servico, redirect_uris, web_origins })
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: [QUERY_KEY_LIST_CLIENTS] }).then()

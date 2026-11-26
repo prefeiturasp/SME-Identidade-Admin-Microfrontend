@@ -91,7 +91,10 @@ export const SistemasProvider = ({ children }: { children: React.ReactNode }) =>
             }
             setClientDataFormAttributes(attributesObject);
         } else {
-            setClientDataForm({} as TClientAdmin);
+            setClientDataForm({
+                client_publico: false,
+                conta_servico: true,
+            } as TClientAdmin);
         }
         setOpenModalDataForm(true);
     }
@@ -133,6 +136,7 @@ export const SistemasProvider = ({ children }: { children: React.ReactNode }) =>
             nome: clientData.nome.trim(),
             client_id: clientData.client_id.trim(),
             client_publico: clientData.client_publico,
+            conta_servico: clientData.conta_servico && !clientData.client_publico,
             redirect_uris,
             web_origins,
             atributos,
