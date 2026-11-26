@@ -4,6 +4,7 @@ export type TClientAdmin = {
     nome: string;
     habilitado: boolean;
     client_publico: boolean;
+    conta_servico: boolean;
     protocolo: string;
     redirect_uris: string[];
     web_origins: string[];

@@ -8,10 +8,34 @@ import { useClientPatch } from "./useClientPatch";
 import { useClientRotacionar } from "./useClientRotacionar";
 import { QUERY_KEY_LIST_CLIENTS, useClientsList } from "./useClientsList";
 import { toast } from "@/lib/toast";
+import type { TClientAdmin, TClientCreateRequest } from "@/lib/client/types";
 
 vi.mock("@/lib/toast", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 vi.mock("@/lib/client", () => ({ createClient: vi.fn(), disableClient: vi.fn(), getClients: vi.fn(), rotateClientSecret: vi.fn(), updateClient: vi.fn() }));
+
+const clientMock: TClientAdmin = {
+  id: "c1",
+  client_id: "portal",
+  nome: "Portal",
+  habilitado: true,
+  client_publico: false,
+  conta_servico: true,
+  protocolo: "openid-connect",
+  redirect_uris: [],
+  web_origins: [],
+  atributos: {},
+};
+
+const clientCreateMock: TClientCreateRequest = {
+  client_id: "portal",
+  nome: "Portal",
+  client_publico: false,
+  conta_servico: true,
+  redirect_uris: [],
+  web_origins: [],
+  atributos: {},
+};
 
 function wrapper(client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })) {
   return function Wrapper({ children }: { children: React.ReactNode }) {
@@ -23,12 +47,14 @@ describe("client mutation hooks", () => {
   beforeEach(() => { vi.clearAllMocks(); });
   afterEach(() => vi.restoreAllMocks());
 
-  it("cria cliente e fecha formulário", async () => {
-    vi.mocked(createClient).mockResolvedValue({} as never);
+  it.each([true, false])("cria cliente com conta de serviço igual a %s e fecha formulário", async (contaServico) => {
+    const payload = { ...clientCreateMock, conta_servico: contaServico };
+    vi.mocked(createClient).mockResolvedValue({ ...clientMock, conta_servico: contaServico });
     const close = vi.fn();
     const { result } = renderHook(() => useClientCreate({ handleCloseModalDataForm: close }), { wrapper: wrapper() });
-    result.current.mutationPost.mutate({ nome: "Portal" } as never);
+    result.current.mutationPost.mutate(payload);
     await waitFor(() => expect(result.current.mutationPost.isSuccess).toBe(true));
+    expect(createClient).toHaveBeenCalledWith(payload);
     expect(close).toHaveBeenCalledOnce();
     expect(toast.success).toHaveBeenCalledWith("Novo Cliente", "Cliente criado com sucesso!");
   });
@@ -43,14 +69,28 @@ describe("client mutation hooks", () => {
     expect(close).toHaveBeenCalledOnce();
   });
 
-  it("atualiza cliente e fecha formulário", async () => {
+  it.each([true, false])("atualiza cliente com conta de serviço igual a %s e fecha formulário", async (contaServico) => {
     vi.mocked(updateClient).mockResolvedValue(null);
     const close = vi.fn();
     const { result } = renderHook(() => useClientPatch({ handleCloseModalDataForm: close }), { wrapper: wrapper() });
-    result.current.mutationPatch.mutate({ id: "c1", nome: "Portal" });
+    result.current.mutationPatch.mutate({ id: "c1", nome: "Portal", conta_servico: contaServico });
     await waitFor(() => expect(result.current.mutationPatch.isSuccess).toBe(true));
+    expect(updateClient).toHaveBeenCalledWith("c1", expect.objectContaining({
+      nome: "Portal", conta_servico: contaServico,
+    }));
     expect(toast.success).toHaveBeenCalledWith("Atualizar Cliente", "Cliente atualizado com sucesso!");
     expect(close).toHaveBeenCalledOnce();
+  });
+
+  it("não define conta de serviço em atualização parcial sem o campo", async () => {
+    vi.mocked(updateClient).mockResolvedValue(null);
+    const { result } = renderHook(() => useClientPatch({ handleCloseModalDataForm: vi.fn() }), { wrapper: wrapper() });
+    result.current.mutationPatch.mutate({ id: "c1", nome: "Portal" });
+    await waitFor(() => expect(result.current.mutationPatch.isSuccess).toBe(true));
+    expect(updateClient).toHaveBeenCalledOnce();
+    const [, payload] = vi.mocked(updateClient).mock.calls[0];
+    expect(payload.conta_servico).toBeUndefined();
+    expect(JSON.parse(JSON.stringify(payload))).toEqual({ nome: "Portal" });
   });
 
   it("rotaciona segredo e atualiza o diálogo", async () => {
@@ -89,7 +129,7 @@ describe("client mutation hooks", () => {
   it("trata falha nas mutações", async () => {
     vi.mocked(createClient).mockRejectedValue(new Error("falha"));
     const { result } = renderHook(() => useClientCreate({ handleCloseModalDataForm: vi.fn() }), { wrapper: wrapper() });
-    result.current.mutationPost.mutate({} as never);
+    result.current.mutationPost.mutate(clientCreateMock);
     await waitFor(() => expect(result.current.mutationPost.isError).toBe(true));
     expect(toast.error).toHaveBeenCalledWith("Novo Cliente", "Erro ao criar cliente. Por favor, tente novamente.");
   });
@@ -99,9 +139,12 @@ describe("useClientsList", () => {
   beforeEach(() => { vi.clearAllMocks(); });
 
   it("busca clientes e retorna os dados da lista", async () => {
-    const clients = [{ id: "c1", nome: "Portal" }];
+    const clients: TClientAdmin[] = [clientMock, {
+      ...clientMock, id: "c2", client_id: "portal-publico",
+      client_publico: true, conta_servico: false,
+    }];
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    vi.mocked(getClients).mockResolvedValue(clients as never);
+    vi.mocked(getClients).mockResolvedValue(clients);
 
     const { result } = renderHook(() => useClientsList(), { wrapper: wrapper(queryClient) });
 

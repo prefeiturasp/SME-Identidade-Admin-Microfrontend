@@ -11,8 +11,8 @@ export const useClientCreate = ({ handleCloseModalDataForm }: { handleCloseModal
     const queryClient = useQueryClient()
 
     const mutationPost = useMutation({
-        mutationFn: ({ nome, client_id, client_publico, atributos, redirect_uris, web_origins }: TClientCreateRequest) => {
-            return createClient({ nome, client_id, client_publico, atributos, redirect_uris, web_origins })
+        mutationFn: ({ nome, client_id, client_publico, conta_servico, atributos, redirect_uris, web_origins }: TClientCreateRequest) => {
+            return createClient({ nome, client_id, client_publico, conta_servico, atributos, redirect_uris, web_origins })
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: [QUERY_KEY_LIST_CLIENTS] }).then()
