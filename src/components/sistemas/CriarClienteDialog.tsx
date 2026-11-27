@@ -34,6 +34,10 @@ export function CriarClienteDialog() {
     const handleChangeClientDataForm = (value: unknown, fieldName: keyof typeof clientDataForm) => {
         const newValue = { ...clientDataForm, [fieldName]: value };
 
+        if (fieldName === "client_publico" && value === true) {
+            newValue.conta_servico = false;
+        }
+
         setClientDataForm(newValue);
     }
 
@@ -70,7 +74,7 @@ export function CriarClienteDialog() {
                     </DialogHeader>
                     <form id="form-provisionar-identidade" onSubmit={handleSubmitClientForm} className="grid gap-4 py-4">
                         <div className="grid grid-cols-2 gap-4">
-                            <div className="col-span-2 flex justify-end flex-row gap-1.5">
+                            <div className="col-span-2 flex justify-end flex-row gap-4">
                                 <div className="flex items-center space-x-2">
                                     <Switch
                                         id="cliente-publico"
@@ -83,6 +87,21 @@ export function CriarClienteDialog() {
                                         }}
                                     />
                                     <Label htmlFor="cliente-publico">Cliente Público</Label>
+                                </div>
+
+                                <div className="flex items-center space-x-2">
+                                    <Switch
+                                        id="conta-servico"
+                                        checked={clientDataForm?.conta_servico}
+                                        disabled={clientDataForm?.client_publico}
+                                        onCheckedChange={(checked) => {
+                                            handleChangeClientDataForm(
+                                                checked,
+                                                "conta_servico"
+                                            )
+                                        }}
+                                    />
+                                    <Label htmlFor="conta-servico">Conta de Serviço</Label>
                                 </div>
                             </div>
 
