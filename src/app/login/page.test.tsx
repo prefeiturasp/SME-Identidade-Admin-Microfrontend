@@ -19,7 +19,7 @@ describe("LoginPage", () => {
             sessaoExpirada: true,
         });
         expect(screen.getByTestId("login-imagem")).toHaveStyle({
-            backgroundImage: "url(/admin/images/login-sala-de-aula.png)",
+            backgroundImage: "url(/admin/images/login-sala-de-aula.webp)",
         });
     });
 

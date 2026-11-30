@@ -15,7 +15,7 @@ export default function LoginPage({ searchParams }: Readonly<LoginPageProps>) {
                 aria-hidden="true"
                 data-testid="login-imagem"
                 className="hidden bg-blue-900 bg-cover bg-center lg:block"
-                style={{ backgroundImage: `url(${basePath}/images/login-sala-de-aula.png)` }}
+                style={{ backgroundImage: `url(${basePath}/images/login-sala-de-aula.webp)` }}
             />
             <div className="flex items-center justify-center bg-[#F4F5F7] px-6 py-12">
                 <LoginForm
