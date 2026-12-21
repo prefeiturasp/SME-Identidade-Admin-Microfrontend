@@ -106,11 +106,12 @@ describe("API interna do painel", () => {
 
     it("oculta detalhes de falhas e credenciais refletidas", async () => {
         enviar.mockRejectedValueOnce(new Error(segredo))
+            .mockResolvedValueOnce(Response.json({ detalhe: "Falha interna" }, { status: 500 }))
             .mockResolvedValueOnce(Response.json({ detalhe: segredo }, { status: 400 }));
-        for (let i = 0; i < 2; i++) {
+        for (let i = 0; i < 3; i++) {
             const resposta = await GET(requisicao(), usuarios);
             expect(resposta.status).toBe(502);
-            expect(await resposta.text()).not.toContain(segredo);
+            expect(await resposta.json()).toEqual({ detail: "Admin indisponível." });
         }
     });
 });

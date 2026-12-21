@@ -89,9 +89,13 @@ async function enviarAoAdmin(request: NextRequest, url: URL, clientId: string, c
         method: request.method, headers, body, cache: "no-store", redirect: "error",
         signal: AbortSignal.timeout(30000),
     });
-    if (resposta.status >= 500) throw new Error();
+    if (resposta.status >= 500) {
+        throw new Error("O Admin-MS retornou um erro de servidor.");
+    }
     const conteudo = await resposta.text();
-    if (conteudo.includes(clientSecret)) throw new Error();
+    if (conteudo.includes(clientSecret)) {
+        throw new Error("A resposta do Admin-MS contém a credencial do consumidor.");
+    }
     return new NextResponse(conteudo || null, {
         status: resposta.status,
         headers: { "Content-Type": "application/json", "Cache-Control": "private, no-store" },
